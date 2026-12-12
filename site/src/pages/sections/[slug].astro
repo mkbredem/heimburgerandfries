@@ -4,15 +4,21 @@ import RecipeCard from '../../components/RecipeCard.astro';
 import { SECTIONS } from '../../data/sections';
 import { listedRecipes as bookRecipes, recipeUrl, inSection } from '../../lib/recipes';
 import { sectionBySlug } from '../../data/sections';
+import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
   const recipes = await bookRecipes();
+  const additions = (await getCollection('family-additions')).sort((a, b) => a.data.title.localeCompare(b.data.title));
   return SECTIONS.map((section) => ({
     params: { slug: section.slug },
-    props: { section, recipes: recipes.filter((r) => inSection(r, section.slug)) },
+    props: {
+      section,
+      recipes: recipes.filter((r) => inSection(r, section.slug)),
+      additions: additions.filter((a) => a.data.section === section.slug),
+    },
   }));
 }
-const { section, recipes } = Astro.props;
+const { section, recipes, additions } = Astro.props;
 ---
 <Base title={section.name} current="recipes">
   <div class="wrap">
@@ -34,6 +40,19 @@ const { section, recipes } = Astro.props;
         </div>
       ))}
     </div>
+    {additions.length > 0 && (
+      <section class="family" aria-labelledby="family-h">
+        <div class="section-title"><h2 id="family-h">Family Additions in this section</h2></div>
+        <p class="family-note">Recipes the family has added since the book was written.</p>
+        <div class="cards">
+          {additions.map((a) => (
+            <div data-filter-text={`${a.data.title} ${a.data.tags.join(' ')} ${a.data.ingredients.flatMap((g) => g.items).join(' ')}`.toLowerCase()}>
+              <RecipeCard href={`/family-additions/${a.id}/`} title={a.data.title} image={a.data.photo} meta={`Added by ${a.data.submitted_by}`} addition />
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
     <p data-filter-empty hidden>No recipes in this section match that. <a href="/search/">Search the whole book</a>.</p>
   </div>
   <script is:inline src="/js/filter.js" defer></script>
@@ -46,6 +65,9 @@ const { section, recipes } = Astro.props;
   .filter { flex: 0 1 340px; display: flex; flex-direction: column; gap: 6px; }
   .filter label { font-size: 15px; font-weight: 600; color: var(--ink-soft); }
   .filter input { height: 48px; padding: 0 16px; font: inherit; color: var(--ink); background: #fff; border: 2px solid #C9BBA5; border-radius: 24px; }
+  .family { margin-top: 48px; }
+  .family .section-title h2 { color: var(--blue); }
+  .family-note { margin: -12px 0 20px; color: var(--ink-soft); }
   .cards > div { display: flex; }
   .cards > div > :global(a) { flex: 1; }
 </style>
