@@ -153,6 +153,23 @@ dialog.viewer form { text-align: center; margin-top: 12px; }
   .slot.filler, .slot.empty { display: none; }
   .slot img, .pink-page { border-radius: 4px; }
 }
+/* Page-turn mode (set by book.js): one spread, or one page on phones, at a time */
+.book.js-flip { display: block; overflow: visible; scroll-snap-type: none; perspective: 2400px; padding: 8px 0 24px; }
+.js-flip .spread { display: none; }
+.js-flip .spread.is-current, .js-flip .spread.has-current { display: flex; }
+.turn-cover, .turn-leaf { position: absolute; z-index: 3; pointer-events: none; }
+.turn-leaf { transform-style: preserve-3d; z-index: 4; }
+.turn-face { width: 100%; height: 100%; background: var(--paper); }
+.turn-leaf .turn-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.turn-leaf .turn-back { transform: rotateY(180deg); }
+.turn-leaf .turn-face::after { content: ''; position: absolute; inset: 0 0 32px; pointer-events: none; background: linear-gradient(90deg, rgba(46,42,38,.18), rgba(46,42,38,0) 30%); }
+.turn-leaf .turn-back::after { background: linear-gradient(270deg, rgba(46,42,38,.18), rgba(46,42,38,0) 30%); }
+.slot-copy { width: 100% !important; margin: 0; display: block !important; }
+@media (max-width: 899px) {
+  .js-flip .spread.has-current { display: flex; justify-content: center; }
+  .js-flip .slot { display: none; }
+  .js-flip .slot.is-current { display: block; }
+}
 .book-controls { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 8px; }
 
 @media print {
