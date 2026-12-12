@@ -1,5 +1,5 @@
 ---
-title: Eggnog
+title: "Eggnog (Michael's uncle Dave)"
 submitted_by: Michael
 submitted_on: 2026-12-12
 section: appetizers
