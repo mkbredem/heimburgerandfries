@@ -1,6 +1,7 @@
 ---
 title: "Asian Slaw"
 section: miscellaneous
+also_in: [salads-soups]
 book_order: 177
 printed_page: 233
 scan: ../../assets/scans/miscellaneous-asian-slaw.jpg

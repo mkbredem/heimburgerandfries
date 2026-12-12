@@ -1,6 +1,7 @@
 ---
 title: "Cinnamon Stars"
 section: miscellaneous
+also_in: [pies-cookies]
 book_order: 170
 printed_page: 226
 scan: ../../assets/scans/miscellaneous-cinnamon-stars.jpg

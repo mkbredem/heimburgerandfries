@@ -1,6 +1,7 @@
 ---
 title: "Apricot Oatmeal Cookies"
 section: miscellaneous
+also_in: [pies-cookies]
 book_order: 172
 printed_page: 228
 scan: ../../assets/scans/miscellaneous-apricot-oatmeal-cookies.jpg

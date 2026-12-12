@@ -1,6 +1,7 @@
 ---
 title: "Chocolate Chip Coconut Macaroons"
 section: miscellaneous
+also_in: [pies-cookies]
 book_order: 179
 printed_page: 235
 scan: ../../assets/scans/miscellaneous-chocolate-chip-coconut-macaroons.jpg

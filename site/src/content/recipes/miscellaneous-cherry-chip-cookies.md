@@ -1,6 +1,7 @@
 ---
 title: "Cherry Chip Cookies"
 section: miscellaneous
+also_in: [pies-cookies]
 book_order: 169
 printed_page: 225
 scan: ../../assets/scans/miscellaneous-cherry-chip-cookies.jpg

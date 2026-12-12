@@ -1,6 +1,7 @@
 ---
 title: "Cornflake Macaroons"
 section: miscellaneous
+also_in: [pies-cookies]
 book_order: 171
 printed_page: 227
 scan: ../../assets/scans/miscellaneous-cornflake-macaroons.jpg

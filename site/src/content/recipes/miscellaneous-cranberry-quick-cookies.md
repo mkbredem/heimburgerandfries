@@ -1,6 +1,7 @@
 ---
 title: "Cranberry Quick Cookies"
 section: miscellaneous
+also_in: [pies-cookies]
 book_order: 168
 printed_page: 224
 scan: ../../assets/scans/miscellaneous-cranberry-quick-cookies.jpg

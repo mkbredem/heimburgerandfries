@@ -1,6 +1,7 @@
 ---
 title: "Polka Dot Cookies"
 section: miscellaneous
+also_in: [pies-cookies]
 book_order: 175
 printed_page: 231
 scan: ../../assets/scans/miscellaneous-polka-dot-cookies.jpg

@@ -1,6 +1,7 @@
 ---
 title: "Caramel Oatmeal Chewies"
 section: miscellaneous
+also_in: [pies-cookies]
 book_order: 173
 printed_page: 229
 scan: ../../assets/scans/miscellaneous-caramel-oatmeal-chewies.jpg

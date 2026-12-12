@@ -1,6 +1,7 @@
 ---
 title: "Ginger Snaps"
 section: miscellaneous
+also_in: [pies-cookies]
 book_order: 176
 printed_page: 232
 scan: ../../assets/scans/miscellaneous-ginger-snaps.jpg

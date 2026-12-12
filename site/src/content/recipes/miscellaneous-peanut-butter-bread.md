@@ -1,6 +1,7 @@
 ---
 title: "Peanut Butter Bread"
 section: miscellaneous
+also_in: [breads]
 book_order: 178
 scan: ../../assets/scans/miscellaneous-peanut-butter-bread.jpg
 source: book
