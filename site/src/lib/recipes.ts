@@ -10,5 +10,10 @@ export async function listedRecipes() {
   return (await bookRecipes()).filter((r) => !r.data.continuation_of);
 }
 
+/** True when a recipe belongs in a section, either where the book filed it or through also_in. */
+export function inSection(r: { data: { section: string; also_in?: string[] } }, slug: string) {
+  return r.data.section === slug || (r.data.also_in ?? []).includes(slug);
+}
+
 export const recipeUrl = (id: string) => `/recipes/${id}/`;
 export const sectionUrl = (slug: string) => `/sections/${slug}/`;

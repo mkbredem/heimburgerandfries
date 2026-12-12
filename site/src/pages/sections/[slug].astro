@@ -2,13 +2,14 @@
 import Base from '../../layouts/Base.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
 import { SECTIONS } from '../../data/sections';
-import { listedRecipes as bookRecipes, recipeUrl } from '../../lib/recipes';
+import { listedRecipes as bookRecipes, recipeUrl, inSection } from '../../lib/recipes';
+import { sectionBySlug } from '../../data/sections';
 
 export async function getStaticPaths() {
   const recipes = await bookRecipes();
   return SECTIONS.map((section) => ({
     params: { slug: section.slug },
-    props: { section, recipes: recipes.filter((r) => r.data.section === section.slug) },
+    props: { section, recipes: recipes.filter((r) => inSection(r, section.slug)) },
   }));
 }
 const { section, recipes } = Astro.props;
@@ -29,7 +30,7 @@ const { section, recipes } = Astro.props;
     <div class="cards" data-filter-list>
       {recipes.map((r) => (
         <div data-filter-text={`${r.data.title} ${r.data.tags.join(' ')} ${r.data.ingredients.flatMap((g) => g.items).join(' ')}`.toLowerCase()}>
-          <RecipeCard href={recipeUrl(r.id)} title={r.data.title} image={r.data.scan} meta={r.data.printed_page ? `Book page ${r.data.printed_page}` : undefined} />
+          <RecipeCard href={recipeUrl(r.id)} title={r.data.title} image={r.data.scan} meta={r.data.section !== section.slug ? `Filed in ${sectionBySlug(r.data.section).name} in the book` : r.data.printed_page ? `Book page ${r.data.printed_page}` : undefined} />
         </div>
       ))}
     </div>

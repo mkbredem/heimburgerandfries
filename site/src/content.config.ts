@@ -14,6 +14,9 @@ const recipes = defineCollection({
     z.object({
       title: z.string(),
       section: z.enum(SECTION_SLUGS),
+      // Other sections that should also list this recipe (the book ran out of room
+      // in a section, so a recipe was filed elsewhere). One page, listed in several places.
+      also_in: z.array(z.enum(SECTION_SLUGS)).default([]),
       book_order: z.number().int(),
       printed_page: z.number().int().optional(),
       scan: image(),

@@ -1,6 +1,7 @@
 ---
 title: "Snickerdoodles"
 section: miscellaneous
+also_in: [pies-cookies]
 book_order: 174
 printed_page: 230
 scan: ../../assets/scans/miscellaneous-snickerdoodles.jpg

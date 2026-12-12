@@ -3,11 +3,11 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import SearchForm from '../components/SearchForm.astro';
 import { SECTIONS } from '../data/sections';
-import { listedRecipes as bookRecipes, recipeUrl, sectionUrl } from '../lib/recipes';
+import { listedRecipes as bookRecipes, recipeUrl, sectionUrl, inSection } from '../lib/recipes';
 import cover from '../assets/scans/cookbook-cover.jpg';
 
 const recipes = await bookRecipes();
-const countFor = (slug: string) => recipes.filter((r) => r.data.section === slug).length;
+const countFor = (slug: string) => recipes.filter((r) => inSection(r, slug)).length;
 const popularIds = ['pies-cookies-grandmas-sugar-cookies', 'pies-cookies-puppy-chow', 'breads-lemon-tea-bread', 'pies-cookies-pumpkin-pie'];
 const popular = popularIds.map((id) => recipes.find((r) => r.id === id)).filter((r) => r !== undefined);
 ---
