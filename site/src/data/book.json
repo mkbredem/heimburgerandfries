@@ -144,6 +144,7 @@
  },
  {
   "image": "appetizers-oyster-cracker-snacks.jpg",
+  "blank_before": true,
   "type": "recipe",
   "name": "Oyster Cracker Snacks",
   "recipe": "appetizers-oyster-cracker-snacks",
@@ -228,6 +229,7 @@
  },
  {
   "image": "breads-table-of-contents.jpg",
+  "first_recipe_side": "left",
   "type": "section table of contents",
   "name": "Table of Contents",
   "section": "breads"
@@ -370,6 +372,7 @@
   "type": "recipe",
   "name": "Cracked Wheat Bread",
   "recipe": "breads-cracked-wheat-bread",
+  "hide_in_book": true,
   "section": "breads"
  },
  {
@@ -520,6 +523,7 @@
  },
  {
   "image": "salads-soups-potato-soup.jpg",
+  "hide_in_book": true,
   "type": "recipe",
   "name": "Potato Soup",
   "recipe": "salads-soups-potato-soup",

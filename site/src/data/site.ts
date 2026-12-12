@@ -17,13 +17,15 @@ export const SHARE_FORM = {
   // Pre-filled field IDs from the form's "Get pre-filled link" option, e.g. 'entry.123456'.
   recipeField: 'entry.568378890', // "Which recipe?"
   typeField: 'entry.14002873', // "What are you sharing?"
+  sectionField: '', // "Which section?" (answers are the full section names)
 };
 
-export function shareLink(recipeTitle?: string, type?: string): string | null {
+export function shareLink(recipeTitle?: string, type?: string, sectionName?: string): string | null {
   if (!SHARE_FORM.formUrl) return null;
   const url = new URL(SHARE_FORM.formUrl);
   url.searchParams.set('usp', 'pp_url');
   if (recipeTitle && SHARE_FORM.recipeField) url.searchParams.set(SHARE_FORM.recipeField, recipeTitle);
   if (type && SHARE_FORM.typeField) url.searchParams.set(SHARE_FORM.typeField, type);
+  if (sectionName && SHARE_FORM.sectionField) url.searchParams.set(SHARE_FORM.sectionField, sectionName);
   return url.toString();
 }

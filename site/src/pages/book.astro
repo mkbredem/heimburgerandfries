@@ -1,14 +1,96 @@
 ---
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import book from '../data/book.json';
 import { recipeUrl } from '../lib/recipes';
+import { sectionBySlug } from '../data/sections';
+import { shareLink, SHARE_TYPES } from '../data/site';
+import blankLeft from '../assets/book/blank-left.jpg';
+import blankRight from '../assets/book/blank-right.jpg';
+
+// The page shows the book as open spreads, the way the paper book lies open:
+// - the front cover alone on the right; front-matter pages then pair two by two
+// - each pink section contents page sits on the right; the page facing it is the
+//   previous section's last recipe if it lands there, otherwise a blank recipe page
+//   with an "Add a recipe" button (a plain blank page before the first section)
+// - the blank pink back of each contents page faces the section's first recipe, unless the
+//   book has an example page there (first_recipe_side: left); then the pink back is skipped
+//   and the section opens with two recipes facing each other
+// - a page the scans are missing (blank_before) is shown as a blank page, so the pages after
+//   it stay on the side they have in the book
+// - recipes then follow in scan order, left, right, left
+// - after the last section, an "Add a recipe" page, then the back cover alone
+// On phones the book shows one page at a time and leaves out the blank filler pages.
+
+type Entry = {
+  image: string; type: string; name: string; recipe?: string; section?: string;
+  hide_in_book?: boolean; // not a page of the bound book (an example page or a loose sheet)
+  blank_before?: boolean; // a page of the book that was never scanned comes just before this one
+  first_recipe_side?: 'left'; // on a contents page: the section's first recipe is a left-hand page
+};
+type Scan = { kind: 'scan'; e: Entry; n: number };
+type Slot = Scan | { kind: 'pink' } | { kind: 'blank' } | { kind: 'add'; section: string } | null;
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/scans/*.jpg', { eager: true });
 const img = (name: string) => files[`../assets/scans/${name}`].default;
-const label = (p: (typeof book)[number]) =>
-  p.type === 'section table of contents' ? 'Section contents' : p.type === 'book index page' ? `Index — ${p.name}` : p.name;
+const recipes = await getCollection('recipes');
+const pageNum = new Map(recipes.map((r) => [r.id, r.data.printed_page]));
+const secName = (slug?: string) => (slug ? sectionBySlug(slug).name : '');
+
+const entries = (book as Entry[]).map((e, i) => ({ kind: 'scan' as const, e, n: i + 1 })).filter((s) => !s.e.hide_in_book);
+const cover = entries[0];
+const backCover = entries[entries.length - 1];
+const spreads: [Slot, Slot][] = [[null, cover]];
+let left: Slot = null;
+let prevSection: string | undefined;
+const place = (s: Slot) => {
+  if (left) {
+    spreads.push([left, s]);
+    left = null;
+  } else {
+    left = s;
+  }
+};
+for (const s of entries.slice(1, -1)) {
+  if (s.e.type === 'section table of contents') {
+    spreads.push([left ?? (prevSection ? { kind: 'add', section: prevSection } : { kind: 'blank' }), s]);
+    left = s.e.first_recipe_side === 'left' ? null : { kind: 'pink' };
+    prevSection = s.e.section;
+  } else {
+    if (s.e.blank_before) place({ kind: 'blank' });
+    place(s);
+  }
+}
+spreads.push(left ? [left, { kind: 'add', section: prevSection! }] : [{ kind: 'add', section: prevSection! }, null]);
+spreads.push([backCover, null]);
+
+const num = (s: Slot) => (s && s.kind === 'scan' && s.e.recipe ? pageNum.get(s.e.recipe) : undefined);
+function slotLabel(s: Slot): string {
+  if (!s) return '';
+  if (s.kind === 'add') return `Add a recipe · ${secName(s.section)}`;
+  if (s.kind !== 'scan') return '';
+  const { e } = s;
+  if (e.type === 'section table of contents') return `${secName(e.section)} contents`;
+  if (e.type === 'book index page') return 'Index';
+  if (e.type === 'front matter') return e.name.replace('Cookbook ', '');
+  const p = num(s);
+  return p ? `Page ${p} · ${secName(e.section)}` : secName(e.section);
+}
+function spreadLabel([a, b]: [Slot, Slot]): string {
+  const nums = [num(a), num(b)].filter((x): x is number => !!x);
+  const sec = [a, b].map((s) => (s && s.kind === 'scan' ? s.e.section : s && s.kind === 'add' ? s.section : undefined)).find(Boolean);
+  if (nums.length) return `${nums.length > 1 ? 'Pages' : 'Page'} ${nums.join('–')} · ${secName(sec)}`;
+  if (b === cover) return 'Front cover';
+  if (a === backCover) return 'Back cover';
+  const types = [a, b].map((s) => (s && s.kind === 'scan' ? s.e.type : ''));
+  if (types.every((t) => t === 'book index page')) return 'Index';
+  if (types.every((t) => t === 'front matter')) return 'Front of the book';
+  return slotLabel(b) || slotLabel(a) || secName(sec);
+}
+const caption = (s: Scan) =>
+  s.e.type === 'section table of contents' ? 'Section contents' : s.e.type === 'book index page' ? `Index — ${s.e.name}` : s.e.name;
 ---
 <Base title="Read the book" current="book">
   <div class="wrap">
@@ -17,19 +99,42 @@ const label = (p: (typeof book)[number]) =>
     <p style="margin: 0 0 20px; color: var(--ink-soft)">Swipe or use the buttons to turn the pages. Tap a recipe page to open it with the typed version.</p>
     <div class="book-controls">
       <button class="btn btn-outline" type="button" data-book-prev>← Previous</button>
-      <span data-book-status aria-live="polite" style="min-width: 8em; text-align: center; color: var(--muted)"></span>
+      <span data-book-status aria-live="polite" class="book-status"></span>
       <button class="btn btn-outline" type="button" data-book-next>Next →</button>
     </div>
     <div class="book" data-book tabindex="0" aria-label="Cookbook pages">
-      {book.map((p, i) => (
-        <figure id={`p${i + 1}`}>
-          {'recipe' in p && p.recipe ? (
-            <a href={recipeUrl(p.recipe)}><Image src={img(p.image)} alt={`Cookbook page: ${p.name}`} width={600} format="webp" loading={i < 4 ? 'eager' : 'lazy'} /></a>
-          ) : (
-            <Image src={img(p.image)} alt={`Cookbook page: ${label(p)}`} width={600} format="webp" loading={i < 4 ? 'eager' : 'lazy'} />
-          )}
-          <figcaption>{label(p)}</figcaption>
-        </figure>
+      {spreads.map(([a, b], si) => (
+        <div class="spread" data-label={spreadLabel([a, b])}>
+          {[a, b].map((s, side) => {
+            const sideClass = side === 0 ? 'slot-left' : 'slot-right';
+            if (!s) return <div class={`slot empty ${sideClass}`} aria-hidden="true"></div>;
+            if (s.kind === 'pink') return <div class={`slot filler ${sideClass}`} aria-hidden="true"><div class="pink-page"></div></div>;
+            if (s.kind === 'blank')
+              return <div class={`slot filler ${sideClass}`} aria-hidden="true"><Image src={side === 0 ? blankLeft : blankRight} alt="" width={600} format="webp" loading="lazy" /></div>;
+            if (s.kind === 'add') {
+              const name = secName(s.section);
+              const href = shareLink(undefined, SHARE_TYPES.newRecipe, name);
+              return (
+                <figure class={`slot add-page ${sideClass}`} data-label={slotLabel(s)}>
+                  <Image src={side === 0 ? blankLeft : blankRight} alt="Blank recipe page" width={600} format="webp" loading="lazy" />
+                  <div class="add-overlay">
+                    {href && <a class="btn add-btn" href={href} target="_blank" rel="noopener">+ Add a recipe to {name}</a>}
+                    <span>Share a family recipe for this section</span>
+                  </div>
+                  <figcaption>Room for a new recipe</figcaption>
+                </figure>
+              );
+            }
+            const eager = si < 3;
+            const picture = <Image src={img(s.e.image)} alt={`Cookbook page: ${caption(s)}`} width={600} format="webp" loading={eager ? 'eager' : 'lazy'} />;
+            return (
+              <figure id={`p${s.n}`} class={`slot ${sideClass}`} data-label={slotLabel(s)}>
+                {s.e.recipe ? <a href={recipeUrl(s.e.recipe)}>{picture}</a> : picture}
+                <figcaption>{caption(s)}</figcaption>
+              </figure>
+            );
+          })}
+        </div>
       ))}
     </div>
   </div>
