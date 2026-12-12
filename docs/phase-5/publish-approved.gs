@@ -126,12 +126,12 @@ function buildFiles_(row, headers, recipes) {
       files.push({ path: dir + slug + '.jpg', base64: resizedPhoto_(photos[0]) });
       front.push('photo: ./' + slug + '.jpg');
     }
-    var items = lines_(get('Ingredients'));
+    var items = lines_(get('Ingredients')).map(fixFl_);
     front.push('ingredients:');
     front.push('  - items:');
     items.forEach(function (i) { front.push('      - ' + q_(i)); });
     front.push('---');
-    var steps = lines_(get('Directions')).map(function (s, n) { return (n + 1) + '. ' + safe_(s); });
+    var steps = steps_(get('Directions')).map(function (s, n) { return (n + 1) + '. ' + safe_(s); });
     files.push({ path: dir + slug + '.md', text: front.join('\n') + '\n' + steps.join('\n') + '\n' });
     return files;
   }
@@ -228,6 +228,29 @@ function firstName_(s) {
 
 function slugify_(s) {
   return String(s).toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'item';
+}
+
+/**
+ * Directions as a list of steps. Removes "1.", "1)", "Step 1" and bullets at the
+ * start of a step. When the text is numbered, a line that does not start with a
+ * number continues the step above it (text copied from web pages often wraps
+ * one step across several lines).
+ */
+function steps_(s) {
+  var marker = /^\s*(step\s*\d+[.:)]?|\d+\s*[.)]|[-*•])\s*/i;
+  var raw = String(s || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return l; });
+  var numbered = raw.filter(function (l) { return marker.test(l); }).length >= 2;
+  var out = [];
+  raw.forEach(function (l) {
+    if (!numbered || marker.test(l) || !out.length) out.push(l.replace(marker, '').trim());
+    else out[out.length - 1] += ' ' + l;
+  });
+  return out.map(fixFl_).filter(function (l) { return l; });
+}
+
+/** Text copied from some PDFs turns "fl" into "N" ("Nour" for "flour"). Fixes the common cooking words. */
+function fixFl_(s) {
+  return String(s).replace(/\bN(our|oured|ouring|uffy|avor|avored|avoring|at|attened|ake|akes|aky|ip|ipping)\b/g, 'fl$1');
 }
 
 function lines_(s) {
