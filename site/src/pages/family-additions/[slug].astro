@@ -5,6 +5,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ShareButton from '../../components/ShareButton.astro';
 import FamilyVersions from '../../components/FamilyVersions.astro';
+import { SHARE_TYPES } from '../../data/site';
 import { sectionBySlug } from '../../data/sections';
 
 export async function getStaticPaths() {
@@ -27,7 +28,11 @@ const { Content } = await render(entry);
         <h1 style="color: var(--blue)">{d.title}</h1>
         {d.serves && <p>Makes {d.serves}</p>}
       </div>
-      <div class="recipe-actions"><ShareButton recipe={d.title} /><button class="btn btn-outline" type="button" data-print>Print recipe</button></div>
+      <div class="recipe-actions">
+        <button class="btn btn-outline" type="button" data-print>Print recipe</button>
+        <ShareButton recipe={d.title} type={SHARE_TYPES.photo} label="Share a photo of your dish" />
+        <ShareButton recipe={d.title} type={SHARE_TYPES.change} label="Suggest a change" variant="outline-rose" />
+      </div>
     </div>
     <div class="recipe-body">
       {d.photo && (

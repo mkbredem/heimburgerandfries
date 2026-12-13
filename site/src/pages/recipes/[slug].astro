@@ -5,6 +5,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ShareButton from '../../components/ShareButton.astro';
 import FamilyVersions from '../../components/FamilyVersions.astro';
+import { SHARE_TYPES } from '../../data/site';
 import { sectionBySlug } from '../../data/sections';
 import { bookRecipes, recipeUrl, sectionUrl } from '../../lib/recipes';
 
@@ -47,7 +48,8 @@ const alsoIn = d.also_in.map((slug) => sectionBySlug(slug));
       </div>
       <div class="recipe-actions">
         {hasText && <button class="btn btn-outline" type="button" data-print>Print recipe</button>}
-        <ShareButton recipe={d.title} />
+        <ShareButton recipe={d.title} type={SHARE_TYPES.photo} label="Share a photo of your dish" />
+        <ShareButton recipe={d.title} type={SHARE_TYPES.change} label="Suggest a change" variant="outline-rose" />
       </div>
     </div>
 

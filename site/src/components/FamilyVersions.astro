@@ -1,11 +1,12 @@
 ---
 // "Family versions & photos": approved changes and dish photos for one recipe, plus the
-// Share your version button. Used on book recipe pages and Family Addition pages.
+// Share a photo of your dish / Suggest a change buttons. Used on book recipe pages and Family Addition pages.
 // `recipeId` is the id the publishing script writes into each submission's `recipe` field
 // (a book recipe's file name, or "fa-" + a Family Addition's file name).
 import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import ShareButton from './ShareButton.astro';
+import { SHARE_TYPES } from '../data/site';
 
 interface Props { recipeId: string; title: string }
 const { recipeId, title } = Astro.props;
@@ -20,8 +21,11 @@ const rendered = await Promise.all(mods.map(async (m) => ({ m, C: (await render(
   <div class="section-title"><h2 id="fam-h">Family versions &amp; photos</h2></div>
   {subs.length === 0 && (
     <div class="panel-dashed empty">
-      <p>Nobody has shared a version of {title} yet. Made a change, or want to show how it turned out? It appears here after a family approver reviews it.</p>
-      <ShareButton recipe={title} variant="outline-rose" />
+      <p>Nobody has shared {title} yet. Made it? Show how it turned out, or tell the family what you changed. It appears here after a family approver reviews it.</p>
+      <div class="share-buttons">
+        <ShareButton recipe={title} type={SHARE_TYPES.photo} label="Share a photo of your dish" variant="outline-rose" />
+        <ShareButton recipe={title} type={SHARE_TYPES.change} label="Suggest a change" variant="outline-rose" />
+      </div>
     </div>
   )}
   {rendered.map(({ m, C }) => (
@@ -44,4 +48,5 @@ const rendered = await Promise.all(mods.map(async (m) => ({ m, C: (await render(
 <style>
   .empty { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between; }
   .empty p { margin: 0; flex: 1 1 360px; color: var(--ink-soft); }
+  .share-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
 </style>
