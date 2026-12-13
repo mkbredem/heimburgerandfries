@@ -10,6 +10,7 @@ export const SHARE_TYPES = {
   change: 'A change to a recipe in the book',
   photo: 'A photo of a dish from the book',
   newRecipe: 'A new recipe for Family Additions',
+  recipeCard: "A photo of a recipe card (we'll type it up)",
 } as const;
 
 export const SHARE_FORM = {

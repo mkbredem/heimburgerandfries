@@ -44,6 +44,8 @@ const familyAdditions = defineCollection({
       section: z.enum(SECTION_SLUGS).optional(),
       serves: z.string().optional(),
       photo: image().optional(),
+      // true when the photo is of the recipe card and Claude typed the recipe from it
+      typed_from_photo: z.boolean().default(false),
       tags: z.array(z.string()).default([]),
       ingredients: ingredientGroups,
     }),

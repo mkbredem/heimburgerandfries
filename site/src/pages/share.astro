@@ -18,6 +18,9 @@ import { SHARE_TYPES } from '../data/site';
     <h2 style="font-size: 26px; margin: 28px 0 8px">A new recipe</h2>
     <p>Have a recipe the family should keep? Send it here. Once it's approved, it appears under <a href="/family-additions/">Family Additions</a>.</p>
     <p><ShareButton label="Submit a new recipe" type={SHARE_TYPES.newRecipe} /></p>
+    <h2 style="font-size: 26px; margin: 28px 0 8px">A photo of a recipe card</h2>
+    <p>Have a handwritten or printed recipe card? Take a clear, straight-on photo of it and send it. Once it's approved, Claude types it up and it appears under <a href="/family-additions/">Family Additions</a> with your photo beside it.</p>
+    <p><ShareButton label="Send a recipe card photo" type={SHARE_TYPES.recipeCard} /></p>
     <p>Everything you send is reviewed by a family approver before it appears on the site. Only your first name is shown.</p>
     <p style="font-size: 15px; color: var(--muted)">The form is a Google Form. Uploading a photo asks you to sign in with a Google account.</p>
   </div>

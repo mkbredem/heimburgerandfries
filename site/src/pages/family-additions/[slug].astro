@@ -25,15 +25,21 @@ const { Content } = await render(entry);
       <div class="recipe-actions"><button class="btn btn-outline" type="button" data-print>Print recipe</button></div>
     </div>
     <div class="recipe-body">
-      {d.photo && <figure class="scan"><Image src={d.photo} alt={`${d.title}, made by ${d.submitted_by}`} width={800} format="webp" /></figure>}
+      {d.photo && (
+        <figure class="scan">
+          <Image src={d.photo} alt={d.typed_from_photo ? `The recipe card for ${d.title}, shared by ${d.submitted_by}` : `${d.title}, made by ${d.submitted_by}`} width={800} format="webp" />
+          {d.typed_from_photo && <figcaption>The recipe card {d.submitted_by} shared</figcaption>}
+        </figure>
+      )}
       <article class="typed panel" style="background: var(--blue-tint); border-color: transparent" data-pagefind-body data-pagefind-meta="section:Family Additions">
         {/* Search filters and sort keys (read by Pagefind, not shown) */}
         <span data-pagefind-meta={`title:${d.title}`}></span>
         <span data-pagefind-filter="source:Family Additions"></span>
         {d.section && <span data-pagefind-filter={`section:${sectionBySlug(d.section).name}`}></span>}
-        {d.photo && <span data-pagefind-filter="shared:Family photos"></span>}
+        {d.photo && !d.typed_from_photo && <span data-pagefind-filter="shared:Family photos"></span>}
         <span data-pagefind-sort={`title:${d.title.toLowerCase()}`}></span>
         <span data-pagefind-sort="book:9999"></span>
+        {d.typed_from_photo && <p class="note" data-pagefind-ignore>Typed from a photo of the recipe card. Compare with the card, and tell us about mistakes.</p>}
         <div class="ingredients">
           {d.ingredients.map((g) => <section><h2>{g.group ?? 'Ingredients'}</h2><ul>{g.items.map((i) => <li>{i}</li>)}</ul></section>)}
         </div>
