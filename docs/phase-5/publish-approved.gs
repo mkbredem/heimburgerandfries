@@ -249,7 +249,7 @@ function readRecipeCard_(key, images) {
       model: CONFIG.CLAUDE_MODEL,
       max_tokens: 4000,
       tools: [tool],
-      tool_choice: { type: 'tool', name: 'save_recipe' },
+      tool_choice: { type: 'auto' },   // this model does not accept a forced tool; the prompt asks for save_recipe
       messages: [{ role: 'user', content: content }]
     }),
     muteHttpExceptions: true
