@@ -43,7 +43,7 @@ const { Content } = await render(entry);
         <div class="ingredients">
           {d.ingredients.map((g) => <section><h2>{g.group ?? 'Ingredients'}</h2><ul>{g.items.map((i) => <li>{i}</li>)}</ul></section>)}
         </div>
-        <div class="directions"><h2>Directions</h2><Content /></div>
+        {entry.body?.trim() && <div class="directions"><h2>Directions</h2><Content /></div>}
       </article>
     </div>
   </div>
