@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import ShareButton from '../components/ShareButton.astro';
+import { SHARE_TYPES } from '../data/site';
 ---
 <Base title="Share a dish" current="share">
   <div class="wrap" style="max-width: 760px">
@@ -11,8 +13,11 @@ import Base from '../layouts/Base.astro';
       <li>Click <strong>Share your version</strong> near the recipe's title.</li>
       <li>The form opens with the recipe already filled in. Add your first name, a photo, your change, or both, and click <strong>Submit</strong>.</li>
     </ol>
+    <p>Already know the recipe's name? You can also open the form here and type the name in.</p>
+    <p><ShareButton label="Share a photo or change" variant="outline-rose" /></p>
     <h2 style="font-size: 26px; margin: 28px 0 8px">A new recipe</h2>
-    <p>Go to <a href="/family-additions/">Family Additions</a> and click <strong>Submit a new recipe</strong>.</p>
+    <p>Have a recipe the family should keep? Send it here. Once it's approved, it appears under <a href="/family-additions/">Family Additions</a>.</p>
+    <p><ShareButton label="Submit a new recipe" type={SHARE_TYPES.newRecipe} /></p>
     <p>Everything you send is reviewed by a family approver before it appears on the site. Only your first name is shown.</p>
     <p style="font-size: 15px; color: var(--muted)">The form is a Google Form. Uploading a photo asks you to sign in with a Google account.</p>
   </div>
