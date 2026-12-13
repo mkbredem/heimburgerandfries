@@ -3,6 +3,7 @@ import { BUILD } from '../../data/build';
 import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { sectionBySlug } from '../../data/sections';
 
 export async function getStaticPaths() {
   const additions = await getCollection('family-additions');
@@ -26,6 +27,13 @@ const { Content } = await render(entry);
     <div class="recipe-body">
       {d.photo && <figure class="scan"><Image src={d.photo} alt={`${d.title}, made by ${d.submitted_by}`} width={800} format="webp" /></figure>}
       <article class="typed panel" style="background: var(--blue-tint); border-color: transparent" data-pagefind-body data-pagefind-meta="section:Family Additions">
+        {/* Search filters and sort keys (read by Pagefind, not shown) */}
+        <span data-pagefind-meta={`title:${d.title}`}></span>
+        <span data-pagefind-filter="source:Family Additions"></span>
+        {d.section && <span data-pagefind-filter={`section:${sectionBySlug(d.section).name}`}></span>}
+        {d.photo && <span data-pagefind-filter="shared:Family photos"></span>}
+        <span data-pagefind-sort={`title:${d.title.toLowerCase()}`}></span>
+        <span data-pagefind-sort="book:9999"></span>
         <div class="ingredients">
           {d.ingredients.map((g) => <section><h2>{g.group ?? 'Ingredients'}</h2><ul>{g.items.map((i) => <li>{i}</li>)}</ul></section>)}
         </div>

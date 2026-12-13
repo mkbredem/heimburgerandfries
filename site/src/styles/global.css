@@ -177,3 +177,25 @@ dialog.viewer form { text-align: center; margin-top: 12px; }
   body { background: #fff; font-size: 12pt; }
   .panel { border: 0; padding: 0; }
 }
+
+/* Search page */
+.search-form { display: flex; gap: 10px; flex-wrap: wrap; }
+.search-form input { flex: 1 1 280px; min-width: 0; height: 52px; padding: 0 18px; font: inherit; font-size: 17px; color: var(--ink); background: #FFFFFF; border: 2px solid var(--blue); border-radius: 26px; }
+.search-form input:focus { outline: none; border-color: var(--rose); }
+.search-tools { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; margin: 18px 0 6px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; font-size: 15px; font-weight: 600; color: var(--ink-soft); }
+.search-tools label { display: grid; gap: 4px; }
+.search-tools label.check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 400; }
+.search-tools select { min-height: 44px; padding: 0 10px; font: inherit; font-weight: 400; font-size: 16px; color: var(--ink); background: #fff; border: 1px solid var(--muted); border-radius: 8px; max-width: 100%; }
+.search-tools input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--blue); }
+.search-count { font-weight: 600; margin: 16px 0 8px; }
+.search-results { list-style: none; margin: 0; padding: 0; }
+.search-result { padding: 18px 0; border-top: 1px solid var(--line); }
+.search-result h2 { font-family: var(--sans); font-size: 21px; margin: 0 0 4px; }
+.search-result h2 a { text-decoration: none; }
+.search-result h2 a:hover { text-decoration: underline; }
+.search-excerpt { margin: 0 0 8px; color: var(--ink-soft); font-size: 16px; }
+.search-excerpt mark { background: #FCEFA8; color: inherit; padding: 0 2px; border-radius: 2px; }
+.search-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.search-tags .tag { font-size: 13px; padding: 2px 10px; border-radius: 999px; background: var(--rose-tint); color: var(--ink-soft); }
+.search-tags .tag-blue { background: var(--blue-tint); color: var(--blue-dark); }
+.search-tags .tag-green { background: #E5EFDF; color: #3F4F33; }

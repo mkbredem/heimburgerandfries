@@ -74,6 +74,13 @@ const rendered = await Promise.all(mods.map(async (m) => ({ m, C: (await render(
       ) : (
       <article class="typed panel" data-pagefind-body data-pagefind-meta={`section:${section.name}`}>
         <h2 class="visually-hidden" data-pagefind-meta="title">{d.title}</h2>
+        {/* Search filters and sort keys (read by Pagefind, not shown) */}
+        <span data-pagefind-filter="source:The book"></span>
+        {[section, ...alsoIn].map((s) => <span data-pagefind-filter={`section:${s.name}`}></span>)}
+        {photos.length > 0 && <span data-pagefind-filter="shared:Family photos"></span>}
+        {mods.length > 0 && <span data-pagefind-filter="shared:Family changes"></span>}
+        <span data-pagefind-sort={`title:${d.title.toLowerCase()}`}></span>
+        <span data-pagefind-sort={`book:${String(d.book_order).padStart(4, '0')}`}></span>
         {d.transcription_status === 'draft' && <p class="note" data-pagefind-ignore>Draft transcription — compare with the original page and tell us about mistakes</p>}
         {!hasText && (
           <div data-pagefind-ignore>
