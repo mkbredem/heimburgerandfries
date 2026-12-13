@@ -4,6 +4,7 @@ import { Image, getImage } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ShareButton from '../../components/ShareButton.astro';
+import FamilyVersions from '../../components/FamilyVersions.astro';
 import { sectionBySlug } from '../../data/sections';
 import { bookRecipes, recipeUrl, sectionUrl } from '../../lib/recipes';
 
@@ -31,7 +32,6 @@ const mods = subs.filter((s) => s.data.kind === 'modification');
 const photos = subs.filter((s) => s.data.photo);
 const facts = [d.serves && `Makes ${d.serves}`, d.printed_page && `Book page ${d.printed_page}`].filter(Boolean).join(' · ');
 const alsoIn = d.also_in.map((slug) => sectionBySlug(slug));
-const rendered = await Promise.all(mods.map(async (m) => ({ m, C: (await render(m)).Content })));
 ---
 <Base title={d.title} current="recipes" description={`${d.title} from With Love From My Kitchen.`}>
   <div class="wrap">
@@ -109,31 +109,7 @@ const rendered = await Promise.all(mods.map(async (m) => ({ m, C: (await render(
       )}
     </div>
 
-    <section class="versions" aria-labelledby="fam-h" data-pagefind-ignore>
-      <div class="section-title"><h2 id="fam-h">Family versions &amp; photos</h2></div>
-      {subs.length === 0 && (
-        <div class="panel-dashed empty">
-          <p>Nobody has shared a version of {d.title} yet. Made a change, or want to show how it turned out? It appears here after a family approver reviews it.</p>
-          <ShareButton recipe={d.title} variant="outline-rose" />
-        </div>
-      )}
-      {rendered.map(({ m, C }) => (
-        <div class="panel version">
-          <div class="version-meta">{m.data.submitted_by} · {m.data.submitted_on.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</div>
-          <C />
-        </div>
-      ))}
-      {photos.length > 0 && (
-        <div class="photos">
-          {photos.map((p) => p.data.photo && (
-            <figure style="margin: 0">
-              <Image src={p.data.photo} alt={p.data.photo_alt ?? `${d.title} made by ${p.data.submitted_by}`} width={600} format="webp" />
-              <figcaption class="version-meta">Made by {p.data.submitted_by}</figcaption>
-            </figure>
-          ))}
-        </div>
-      )}
-    </section>
+    <FamilyVersions recipeId={recipe.id} title={d.title} />
 
     <nav class="book-nav" aria-label="Book order">
       {prev ? <a href={recipeUrl(prev.id)}><small>← Previous recipe</small><span>{prev.data.title}</span></a> : <span></span>}
@@ -148,8 +124,6 @@ const rendered = await Promise.all(mods.map(async (m) => ({ m, C: (await render(
   <script is:inline src={`/js/recipe.js?v=${BUILD}`} defer></script>
 </Base>
 <style>
-  .empty { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between; }
-  .empty p { margin: 0; flex: 1 1 360px; color: var(--ink-soft); }
   .also-in { margin-top: 4px !important; font-size: 15px; color: var(--muted) !important; }
   .more-scans { margin-top: 20px; }
   .more-scans img { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 1px 2px rgba(46,42,38,.12), 0 10px 28px rgba(46,42,38,.14); }

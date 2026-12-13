@@ -3,13 +3,18 @@ import { BUILD } from '../../data/build';
 import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import ShareButton from '../../components/ShareButton.astro';
+import FamilyVersions from '../../components/FamilyVersions.astro';
 import { sectionBySlug } from '../../data/sections';
 
 export async function getStaticPaths() {
-  const additions = await getCollection('family-additions');
-  return additions.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  const additions = (await getCollection('family-additions')).sort((a, b) => a.data.title.localeCompare(b.data.title));
+  return additions.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, prev: additions[i - 1], next: additions[i + 1] } }));
 }
-const { entry } = Astro.props;
+const { entry, prev, next } = Astro.props;
+// Family versions of a Family Addition are filed under "fa-" + its file name (see recipes-index.json).
+const versionsId = `fa-${entry.id}`;
+const subs = (await getCollection('submissions')).filter((s) => s.data.recipe === versionsId);
 const d = entry.data;
 const { Content } = await render(entry);
 ---
@@ -22,7 +27,7 @@ const { Content } = await render(entry);
         <h1 style="color: var(--blue)">{d.title}</h1>
         {d.serves && <p>Makes {d.serves}</p>}
       </div>
-      <div class="recipe-actions"><button class="btn btn-outline" type="button" data-print>Print recipe</button></div>
+      <div class="recipe-actions"><ShareButton recipe={d.title} /><button class="btn btn-outline" type="button" data-print>Print recipe</button></div>
     </div>
     <div class="recipe-body">
       {d.photo && (
@@ -36,7 +41,8 @@ const { Content } = await render(entry);
         <span data-pagefind-meta={`title:${d.title}`}></span>
         <span data-pagefind-filter="source:Family Additions"></span>
         {d.section && <span data-pagefind-filter={`section:${sectionBySlug(d.section).name}`}></span>}
-        {d.photo && !d.typed_from_photo && <span data-pagefind-filter="shared:Family photos"></span>}
+        {((d.photo && !d.typed_from_photo) || subs.some((s) => s.data.photo)) && <span data-pagefind-filter="shared:Family photos"></span>}
+        {subs.some((s) => s.data.kind === 'modification') && <span data-pagefind-filter="shared:Family changes"></span>}
         <span data-pagefind-sort={`title:${d.title.toLowerCase()}`}></span>
         <span data-pagefind-sort="book:9999"></span>
         {d.typed_from_photo && <p class="note" data-pagefind-ignore>Typed from a photo of the recipe card. Compare with the card, and tell us about mistakes.</p>}
@@ -46,6 +52,11 @@ const { Content } = await render(entry);
         {entry.body?.trim() && <div class="directions"><h2>Directions</h2><Content /></div>}
       </article>
     </div>
+    <FamilyVersions recipeId={versionsId} title={d.title} />
+    <nav class="book-nav" aria-label="Family Additions">
+      {prev ? <a href={`/family-additions/${prev.id}/`}><small>← Previous Family Addition</small><span>{prev.data.title}</span></a> : <span></span>}
+      {next && <a class="next" href={`/family-additions/${next.id}/`}><small>Next Family Addition →</small><span>{next.data.title}</span></a>}
+    </nav>
   </div>
   <script is:inline src={`/js/recipe.js?v=${BUILD}`} defer></script>
 </Base>

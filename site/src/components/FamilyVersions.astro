@@ -1,0 +1,47 @@
+---
+// "Family versions & photos": approved changes and dish photos for one recipe, plus the
+// Share your version button. Used on book recipe pages and Family Addition pages.
+// `recipeId` is the id the publishing script writes into each submission's `recipe` field
+// (a book recipe's file name, or "fa-" + a Family Addition's file name).
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import ShareButton from './ShareButton.astro';
+
+interface Props { recipeId: string; title: string }
+const { recipeId, title } = Astro.props;
+const subs = (await getCollection('submissions'))
+  .filter((s) => s.data.recipe === recipeId)
+  .sort((a, b) => b.data.submitted_on.valueOf() - a.data.submitted_on.valueOf());
+const mods = subs.filter((s) => s.data.kind === 'modification');
+const photos = subs.filter((s) => s.data.photo);
+const rendered = await Promise.all(mods.map(async (m) => ({ m, C: (await render(m)).Content })));
+---
+<section class="versions" aria-labelledby="fam-h" data-pagefind-ignore>
+  <div class="section-title"><h2 id="fam-h">Family versions &amp; photos</h2></div>
+  {subs.length === 0 && (
+    <div class="panel-dashed empty">
+      <p>Nobody has shared a version of {title} yet. Made a change, or want to show how it turned out? It appears here after a family approver reviews it.</p>
+      <ShareButton recipe={title} variant="outline-rose" />
+    </div>
+  )}
+  {rendered.map(({ m, C }) => (
+    <div class="panel version">
+      <div class="version-meta">{m.data.submitted_by} · {m.data.submitted_on.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</div>
+      <C />
+    </div>
+  ))}
+  {photos.length > 0 && (
+    <div class="photos">
+      {photos.map((p) => p.data.photo && (
+        <figure style="margin: 0">
+          <Image src={p.data.photo} alt={p.data.photo_alt ?? `${title} made by ${p.data.submitted_by}`} width={600} format="webp" />
+          <figcaption class="version-meta">Made by {p.data.submitted_by}</figcaption>
+        </figure>
+      ))}
+    </div>
+  )}
+</section>
+<style>
+  .empty { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between; }
+  .empty p { margin: 0; flex: 1 1 360px; color: var(--ink-soft); }
+</style>
