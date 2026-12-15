@@ -416,7 +416,7 @@ function backfillSiteFiles() {
   var filled = 0;
   for (var r = 1; r < values.length; r++) {
     var row = values[r];
-    if (String(row[filesCol] || '').trim() || !/^\d{4}-\d{2}-\d{2}/.test(String(row[importedCol]))) continue;
+    if (String(row[filesCol] || '').trim() || !(row[importedCol] instanceof Date || /^\d{4}-\d{2}-\d{2}/.test(String(row[importedCol])))) continue;
     var paths = plannedPaths_(row, headers, recipes).filter(function (p) { return existing[p]; });
     if (!paths.length) continue;
     sheet.getRange(r + 1, filesCol + 1).setValue(paths.join('\n'));
