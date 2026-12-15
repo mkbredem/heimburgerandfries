@@ -7,7 +7,11 @@
  *     location data),
  *   - writes a Markdown file (and the photos) into the GitHub repository
  *     mkbredem/heimburgerandfries in a single commit,
- *   - writes the date, or an error message, into the row's Imported cell.
+ *   - writes the date, or an error message, into the row's Imported cell,
+ *   - lists the files it published in the row's "Site files" cell. When a row is
+ *     published again (someone fixed it and cleared Imported), the files listed
+ *     there that the new version no longer uses are deleted in the same commit,
+ *     so renaming a recipe replaces it instead of making a second copy.
  * Cloudflare Pages rebuilds the site a few minutes after each commit.
  *
  * Recipe-card photos ("A photo of a recipe card (we'll type it up)"): the photo is
@@ -71,6 +75,7 @@ function publishApproved() {
     var col = function (name) { return headers.indexOf(name); };
     var statusCol = col('Status'), importedCol = col('Imported');
     if (statusCol < 0 || importedCol < 0) throw new Error('The sheet needs Status and Imported columns.');
+    var filesCol = siteFilesColumn_(sheet, headers);
 
     var recipes = null;
     for (var r = 1; r < values.length; r++) {
@@ -80,7 +85,11 @@ function publishApproved() {
       try {
         if (!recipes) recipes = fetchRecipeIndex_();
         var files = buildFiles_(row, headers, recipes);
-        commitFiles_(token, files, 'Add family submission from ' + firstName_(row[col('Your first name')]));
+        var paths = files.map(function (f) { return f.path; });
+        var old = String(row[filesCol] || '').split(/\r?\n/).map(function (s) { return s.trim(); })
+          .filter(function (s) { return s && paths.indexOf(s) < 0; });
+        commitFiles_(token, files, 'Add family submission from ' + firstName_(row[col('Your first name')]), old);
+        sheet.getRange(r + 1, filesCol + 1).setValue(paths.join('\n'));
         cell.setValue(Utilities.formatDate(new Date(), CONFIG.TIME_ZONE, 'yyyy-MM-dd HH:mm'));
       } catch (e) {
         cell.setValue('Error: ' + e.message);
@@ -285,8 +294,22 @@ function resizedPhoto_(fileId, width) {
   return Utilities.base64Encode(blob.getBytes());
 }
 
-/** Creates all files in one commit on the main branch. */
-function commitFiles_(token, files, message) {
+/** The "Site files" column (created at the right end of the sheet if missing). Returns its index. */
+function siteFilesColumn_(sheet, headers) {
+  var i = headers.indexOf('Site files');
+  if (i >= 0) return i;
+  var c = sheet.getLastColumn() + 1;
+  sheet.getRange(1, c).setValue('Site files');
+  sheet.getRange(1, c).setNote('Written by the publishing script: the website files this row created. Leave it alone.');
+  headers.push('Site files');
+  return c - 1;
+}
+
+/**
+ * Creates all files in one commit on the main branch, and deletes the paths in `remove`
+ * (files an earlier version of the same row published) that still exist.
+ */
+function commitFiles_(token, files, message, remove) {
   var api = function (method, path, body) {
     var res = UrlFetchApp.fetch('https://api.github.com/repos/' + CONFIG.REPO + path, {
       method: method,
@@ -306,6 +329,11 @@ function commitFiles_(token, files, message) {
       : api('post', '/git/blobs', { content: f.text, encoding: 'utf-8' });
     return { path: f.path, mode: '100644', type: 'blob', sha: blob.sha };
   });
+  if (remove && remove.length) {
+    var existing = {};
+    api('get', '/git/trees/' + parent.tree.sha + '?recursive=1').tree.forEach(function (e) { existing[e.path] = true; });
+    remove.forEach(function (p) { if (existing[p]) tree.push({ path: p, mode: '100644', type: 'blob', sha: null }); });
+  }
   var newTree = api('post', '/git/trees', { base_tree: parent.tree.sha, tree: tree });
   var commit = api('post', '/git/commits', { message: message, tree: newTree.sha, parents: [ref.object.sha] });
   api('patch', '/git/refs/heads/' + CONFIG.BRANCH, { sha: commit.sha });
@@ -365,4 +393,60 @@ function safe_(s) {
 /** A YAML-safe quoted string. */
 function q_(s) {
   return JSON.stringify(String(s));
+}
+
+/**
+ * One-time: fills "Site files" for rows published before that column existed, so a later
+ * rename of those rows replaces their files. Works out each row's file names the same way
+ * buildFiles_ does and keeps the ones that exist in the repository. Safe to run again.
+ */
+function backfillSiteFiles() {
+  var token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
+  var sheet = findResponseSheet_();
+  var values = sheet.getDataRange().getValues();
+  var headers = values[0].map(String);
+  var filesCol = siteFilesColumn_(sheet, headers);
+  var importedCol = headers.indexOf('Imported');
+  var recipes = fetchRecipeIndex_();
+  var auth = { headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' } };
+  var ref = JSON.parse(UrlFetchApp.fetch('https://api.github.com/repos/' + CONFIG.REPO + '/git/ref/heads/' + CONFIG.BRANCH, auth).getContentText());
+  var tree = JSON.parse(UrlFetchApp.fetch('https://api.github.com/repos/' + CONFIG.REPO + '/git/trees/' + ref.object.sha + '?recursive=1', auth).getContentText()).tree;
+  var existing = {};
+  tree.forEach(function (e) { existing[e.path] = true; });
+  var filled = 0;
+  for (var r = 1; r < values.length; r++) {
+    var row = values[r];
+    if (String(row[filesCol] || '').trim() || !/^\d{4}-\d{2}-\d{2}/.test(String(row[importedCol]))) continue;
+    var paths = plannedPaths_(row, headers, recipes).filter(function (p) { return existing[p]; });
+    if (!paths.length) continue;
+    sheet.getRange(r + 1, filesCol + 1).setValue(paths.join('\n'));
+    filled++;
+  }
+  Logger.log('Filled Site files for ' + filled + ' rows.');
+}
+
+/** The file paths buildFiles_ would write for a row, without downloading photos or calling Claude. */
+function plannedPaths_(row, headers, recipes) {
+  var get = function (name) { var i = headers.indexOf(name); return i < 0 ? '' : String(row[i] || '').trim(); };
+  var name = firstName_(get('Your first name'));
+  var ts = row[headers.indexOf('Timestamp')];
+  var date = Utilities.formatDate(ts instanceof Date ? ts : new Date(), CONFIG.TIME_ZONE, 'yyyy-MM-dd');
+  var stamp = Utilities.formatDate(ts instanceof Date ? ts : new Date(), CONFIG.TIME_ZONE, 'HHmmss');
+  var photos = photoIds_(row);
+  var kind = get('What are you sharing?');
+  if (kind.indexOf('recipe card') >= 0 || kind.indexOf('new recipe') >= 0) {
+    var title = get('Recipe name');
+    if (!title) return [];
+    var base = 'site/src/content/family-additions/' + slugify_(title) + '-' + slugify_(name);
+    return [base + '.md', base + '.jpg'];
+  }
+  var recipe = matchRecipe_(get('Which recipe?'), recipes);
+  if (!recipe) return [];
+  var b = 'site/src/content/submissions/' + recipe.id + '/' + date + '-' + slugify_(name) + '-' + stamp;
+  var out = [], count = Math.max(photos.length, 1);
+  for (var p = 0; p < count; p++) {
+    var s = count > 1 ? '-' + (p + 1) : '';
+    out.push(b + s + '.md', b + s + '.jpg');
+  }
+  return out;
 }
