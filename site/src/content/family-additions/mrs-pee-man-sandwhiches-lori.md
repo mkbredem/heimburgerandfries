@@ -1,9 +1,9 @@
 ---
-title: "8th grade sandwhiches"
+title: "Mrs. Pee-Man Sandwhiches"
 submitted_by: "Lori"
 submitted_on: 2026-12-14
 section: salads-soups
-photo: ./8th-grade-sandwhiches-lori.jpg
+photo: ./mrs-pee-man-sandwhiches-lori.jpg
 typed_from_photo: true
 ingredients:
   - items:
