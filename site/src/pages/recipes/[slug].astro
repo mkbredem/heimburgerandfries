@@ -3,6 +3,7 @@ import { BUILD } from '../../data/build';
 import { Image, getImage } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Scaler from '../../components/Scaler.astro';
 import ShareButton from '../../components/ShareButton.astro';
 import FamilyVersions from '../../components/FamilyVersions.astro';
 import { SHARE_TYPES } from '../../data/site';
@@ -31,7 +32,8 @@ const subs = (await getCollection('submissions'))
   .sort((a, b) => b.data.submitted_on.valueOf() - a.data.submitted_on.valueOf());
 const mods = subs.filter((s) => s.data.kind === 'modification');
 const photos = subs.filter((s) => s.data.photo);
-const facts = [d.serves && `Makes ${d.serves}`, d.printed_page && `Book page ${d.printed_page}`].filter(Boolean).join(' · ');
+const hasFacts = !!(d.serves || d.printed_page);
+const hasAmounts = d.ingredients.some((g) => g.items.length > 0);
 const alsoIn = d.also_in.map((slug) => sectionBySlug(slug));
 ---
 <Base title={d.title} current="recipes" description={`${d.title} from With Love From My Kitchen.`}>
@@ -41,7 +43,7 @@ const alsoIn = d.also_in.map((slug) => sectionBySlug(slug));
     <div class="recipe-head">
       <div>
         <h1>{d.title}</h1>
-        {facts && <p>{facts}</p>}
+        {hasFacts && <p>{d.serves && <>Makes <span data-serves>{d.serves}</span></>}{d.serves && d.printed_page && ' · '}{d.printed_page && `Book page ${d.printed_page}`}</p>}
         {alsoIn.length > 0 && (
           <p class="also-in">Also listed under {alsoIn.map((x, i) => <>{i > 0 && ', '}<a href={sectionUrl(x.slug)}>{x.name}</a></>)}</p>
         )}
@@ -92,6 +94,7 @@ const alsoIn = d.also_in.map((slug) => sectionBySlug(slug));
         )}
         {hasText && (
           <>
+            {hasAmounts && <Scaler />}
             <div class="ingredients">
               {d.ingredients.map((g) => (
                 <section>

@@ -1,0 +1,31 @@
+---
+// Recipe scaler. On the recipe page it opens an adjusted copy of the recipe in a separate window
+// (the same page with ?x=2 in the address), so the original and the adjusted recipe can sit side by side.
+// In that window the same buttons change the amounts in place. public/js/recipe.js does the work;
+// without JavaScript the links still open the adjusted page, which then shows the original amounts.
+---
+<div class="scaler" data-scaler hidden data-pagefind-ignore>
+  <p class="scaler-label" id="scaler-label">
+    <span data-orig-only>Make an adjusted copy</span>
+    <span data-adj-only hidden>Adjusted recipe</span>
+  </p>
+  <div class="scaler-buttons" role="group" aria-labelledby="scaler-label">
+    <a href="?x=0.5" target="hf-adjusted" data-scale="0.5" aria-pressed="false">½ recipe</a>
+    <a href="?x=2" target="hf-adjusted" data-scale="2" aria-pressed="false">Double</a>
+    <a href="?x=3" target="hf-adjusted" data-scale="3" aria-pressed="false">Triple</a>
+  </div>
+  <form class="scaler-custom" data-scale-form>
+    <label for="scaler-input">or times</label>
+    <input id="scaler-input" type="text" inputmode="decimal" autocomplete="off" placeholder="1.5" data-scale-input aria-describedby="scaler-help" />
+    <button type="submit" class="scaler-go">Show</button>
+  </form>
+  <p class="scaler-help" id="scaler-help">
+    <span data-orig-only>Opens in a separate window, so you can keep the original recipe open beside it.</span>{' '}
+    Type a number such as .5, 1.5 or 2, or a fraction such as 3/4.
+  </p>
+  <p class="scaler-note" data-scale-note hidden aria-live="polite"></p>
+  <div class="scaler-tools" data-adj-only hidden>
+    <button type="button" class="btn btn-outline" data-adj-print>Print adjusted recipe</button>
+    <button type="button" class="btn btn-outline" data-adj-close hidden>Close this window</button>
+  </div>
+</div>

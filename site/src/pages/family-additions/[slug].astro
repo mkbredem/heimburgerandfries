@@ -3,6 +3,7 @@ import { BUILD } from '../../data/build';
 import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Scaler from '../../components/Scaler.astro';
 import ShareButton from '../../components/ShareButton.astro';
 import FamilyVersions from '../../components/FamilyVersions.astro';
 import { SHARE_TYPES } from '../../data/site';
@@ -26,7 +27,7 @@ const { Content } = await render(entry);
       <div>
         <p class="eyebrow" style="color: var(--blue)">Family Addition · added by {d.submitted_by}</p>
         <h1 style="color: var(--blue)">{d.title}</h1>
-        {d.serves && <p>Makes {d.serves}</p>}
+        {d.serves && <p>Makes <span data-serves>{d.serves}</span></p>}
       </div>
       <div class="recipe-actions">
         <button class="btn btn-outline" type="button" data-print>Print recipe</button>
@@ -51,6 +52,7 @@ const { Content } = await render(entry);
         <span data-pagefind-sort={`title:${d.title.toLowerCase()}`}></span>
         <span data-pagefind-sort="book:9999"></span>
         {d.typed_from_photo && <p class="note" data-pagefind-ignore>Typed from a photo of the recipe card. Compare with the card, and tell us about mistakes.</p>}
+        {d.ingredients.some((g) => g.items.length > 0) && <Scaler />}
         <div class="ingredients">
           {d.ingredients.map((g) => <section><h2>{g.group ?? 'Ingredients'}</h2><ul>{g.items.map((i) => <li>{i}</li>)}</ul></section>)}
         </div>
