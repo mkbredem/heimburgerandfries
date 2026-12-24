@@ -267,6 +267,111 @@
     return counts;
   }
 
+  // ---------- Step checkmarks (adjusted window only) ----------
+  // Saved in a cookie for this recipe page that expires 3 days after the last checkmark changes,
+  // so closing the window, or a recipe that chills overnight or marinates for 2 days, keeps the
+  // checkmarks. Every change starts the 3 days again. "Start over" deletes the cookie.
+  var STEP_DAYS = 3;
+  // Cookie value: "<number of steps>:<checked step numbers>", for example "12:0,1,4".
+  var stepCookie = 'hf_steps';
+  var stepPath = root.location.pathname;
+  var done = {};
+  var stepCount = 0;
+
+  function readSteps() {
+    var m = doc.cookie.match(/(?:^|;\s*)hf_steps=([^;]*)/);
+    if (!m) return null;
+    var parts = decodeURIComponent(m[1]).split(':');
+    var count = parseInt(parts[0], 10);
+    if (!(count > 0)) return null;
+    var idx = (parts[1] || '').split(',').filter(Boolean).map(Number).filter(function (n) { return n >= 0 && n < count; });
+    return { count: count, idx: idx };
+  }
+  function cookieTail() {
+    return '; path=' + stepPath + '; SameSite=Strict' + (root.location.protocol === 'https:' ? '; Secure' : '');
+  }
+  function saveSteps() {
+    var idx = Object.keys(done).filter(function (k) { return done[k]; });
+    if (!idx.length) { forgetSteps(); return; }
+    doc.cookie = stepCookie + '=' + encodeURIComponent(stepCount + ':' + idx.join(',')) +
+      '; max-age=' + (STEP_DAYS * 24 * 60 * 60) + cookieTail();
+  }
+  function forgetSteps() {
+    doc.cookie = stepCookie + '=; max-age=0' + cookieTail();
+  }
+
+  var stepBar = doc.createElement('div');
+  stepBar.className = 'step-bar';
+  stepBar.setAttribute('data-pagefind-ignore', '');
+  stepBar.innerHTML =
+    '<p class="step-status" aria-live="polite"></p>' +
+    '<p class="step-help">Tap a step to check it off. Checkmarks are saved on this device, even if you close this window, ' +
+    'and are cleared 3 days after your last checkmark.</p>' +
+    '<div class="step-actions">' +
+    '<button type="button" class="btn btn-outline" data-steps-reset>Start over</button>' +
+    '<span class="step-confirm" hidden>Clear every checkmark for this recipe? ' +
+    '<button type="button" class="btn btn-rose" data-steps-yes>Yes, start over</button> ' +
+    '<button type="button" class="btn btn-outline" data-steps-no>Cancel</button></span>' +
+    '</div>';
+  var stepStatus = stepBar.querySelector('.step-status');
+  var resetBtn = stepBar.querySelector('[data-steps-reset]');
+  var confirmBox = stepBar.querySelector('.step-confirm');
+  if (directions) directions.parentNode.insertBefore(stepBar, directions);
+
+  function updateStatus() {
+    var n = Object.keys(done).filter(function (k) { return done[k]; }).length;
+    stepStatus.textContent = n === stepCount && n > 0
+      ? 'All ' + stepCount + ' steps done.'
+      : n + ' of ' + stepCount + ' steps done';
+    resetBtn.disabled = n === 0;
+  }
+
+  // Called after every change of amount, because the directions are redrawn each time.
+  function addChecks() {
+    if (!directions) return;
+    var items = Array.prototype.slice.call(directions.querySelectorAll('ol > li'));
+    stepCount = items.length;
+    items.forEach(function (li, i) {
+      var box = doc.createElement('input');
+      box.type = 'checkbox';
+      box.className = 'step-check';
+      box.setAttribute('aria-label', 'Step ' + (i + 1) + ' done');
+      box.checked = !!done[i];
+      li.classList.add('step');
+      li.classList.toggle('step-done', box.checked);
+      li.insertBefore(box, li.firstChild);
+      box.addEventListener('change', function () {
+        done[i] = box.checked;
+        li.classList.toggle('step-done', box.checked);
+        saveSteps();
+        updateStatus();
+      });
+      li.addEventListener('click', function (e) {
+        if (e.target === box || e.target.closest('a, button, input')) return;
+        box.click();
+      });
+    });
+    updateStatus();
+  }
+
+  var saved = readSteps();
+  var savedCount = saved ? saved.count : 0;
+  if (saved) saved.idx.forEach(function (i) { done[i] = true; });
+
+  resetBtn.addEventListener('click', function () { resetBtn.hidden = true; confirmBox.hidden = false; });
+  stepBar.querySelector('[data-steps-no]').addEventListener('click', function () { confirmBox.hidden = true; resetBtn.hidden = false; resetBtn.focus(); });
+  stepBar.querySelector('[data-steps-yes]').addEventListener('click', function () {
+    done = {};
+    forgetSteps();
+    Array.prototype.forEach.call(directions.querySelectorAll('.step-check'), function (box) {
+      box.checked = false;
+      box.parentNode.classList.remove('step-done');
+    });
+    confirmBox.hidden = true;
+    resetBtn.hidden = false;
+    updateStatus();
+  });
+
   function apply(factor, fromInput) {
     targets.forEach(function (el) {
       var orig = el.getAttribute('data-orig');
@@ -275,6 +380,7 @@
       el.classList.toggle('scaled', out !== orig);
     });
     var counts = markDirections(factor);
+    addChecks();
     buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-scale') === factor)); });
     if (!fromInput) input.value = String(factor);
     var text = 'Showing ' + label(factor) + '. Pink amounts were changed from the original.';
@@ -306,4 +412,9 @@
 
   scaler.hidden = false;
   apply(start, false);
+  if (saved && savedCount !== stepCount) {
+    done = {};
+    forgetSteps();
+    apply(start, false);
+  }
 })(typeof window !== 'undefined' ? window : globalThis);

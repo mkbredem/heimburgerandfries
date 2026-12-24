@@ -236,3 +236,21 @@ html.adjusted-view .typed { flex-basis: 100%; }
   .ingredients li.scaled, mark.adj-amount { background: none; padding: 0; font-weight: 700; }
   mark.adj-check { background: none; padding: 0; text-decoration: underline; }
 }
+
+/* Step checkmarks in the adjusted window (public/js/recipe.js) */
+.step-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 28px 0 0; padding: 12px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.step-status { margin: 0; font-weight: 700; }
+.step-help { flex-basis: 100%; margin: 0; font-size: 14px; color: var(--muted); order: 3; }
+.step-actions { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.step-actions .btn { min-height: 40px; padding: 0 16px; font-size: 15px; }
+.step-actions .btn:disabled { opacity: .45; cursor: default; }
+.step-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; }
+.step-confirm[hidden] { display: none; }
+.directions li.step { cursor: pointer; }
+.step-check { width: 22px; height: 22px; margin: 0 10px 0 2px; vertical-align: -4px; accent-color: var(--leaf); cursor: pointer; }
+.directions li.step-done { color: var(--muted); }
+.directions li.step-done mark { opacity: .7; }
+@media print {
+  .step-bar { display: none !important; }
+  .directions li.step-done { color: inherit; }
+}
